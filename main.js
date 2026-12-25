@@ -194,7 +194,7 @@ async function start() {
   function form(list, snow, big = 8, color = WHITE) {
     let k = 0; const n = Math.min(list.length, N - snow);
     for (; k < n; k++) { const p = list[k]; put(k, p[0], p[1], p[2], p[3], p[4] || 0); }
-    for (let j = 0; j < snow; j++, k++) put(k, (R() - .5) * W, H / 2 - R() * (H - 90), 2 + R() ** 2 * big, color, R() * .4, 22 + R() * 45);
+    for (let j = 0; j < snow; j++, k++) put(k, (R() - .5) * W, H / 2 - R() * (H - 100), 2 + R() ** 2 * big, color, R() * .4, 22 + R() * 45);
     used = k;
     for (; k < N; k++) { const i = order[k]; put(k, px[i * 3] + (R() - .5) * 260, px[i * 3 + 1] - 60 - R() * 200, 0, [tc[i * 3], tc[i * 3 + 1], tc[i * 3 + 2]], R() * .2); }
   }
@@ -206,7 +206,7 @@ async function start() {
     return out;
   }
   function facePoints() {
-    const s = slot('#face'), step = Math.sqrt(s.w * s.h * .64 / N), top = 14;
+    const s = slot('#face'), step = Math.sqrt(s.w * s.h * .74 / N), top = 14;
     const iw = Math.max(s.w * 1.14, (s.h - top) * faceImg.width / faceImg.height * 1.06), ih = iw * faceImg.height / faceImg.width;
     const list = sample(s.w, s.h, g => g.drawImage(faceImg, -iw * .06, s.h - ih + ih * .06 + Math.max(0, ih * .94 - s.h + 24), iw, ih), step, (r, g, b, a) => {
       if (a < .3) return null;
@@ -214,11 +214,7 @@ async function start() {
       const hot = r > 90 && r > g * 2.9 && r > b * 2.4;
       return d < .06 ? null : [Math.sqrt(d) * 1.32 * a, hot ? RED : INK];
     });
-    // the portrait runs to the bottom edge and leaves a clean margin around the button
-    const q = stage.getBoundingClientRect(), b = $('#s2 .next').getBoundingClientRect(), m = 9, rr = 22 + m;
-    const bx = b.left + b.width / 2 - q.left - W / 2, by = H / 2 - (b.top + b.height / 2 - q.top), bw = b.width / 2 + m - rr, bh = b.height / 2 + m - rr;
-    const free = p => Math.hypot(Math.max(0, Math.abs(p[0] + s.x - bx) - bw), Math.max(0, Math.abs(p[1] + s.y - by) - bh)) > rr;
-    return list.filter(p => !b.width || free(p)).map(p => [p[0] + s.x, p[1] + s.y, p[2], p[3], (1 - p[1] / s.h) * .28 + R() * .15]);
+    return list.map(p => [p[0] + s.x, p[1] + s.y, p[2], p[3], (1 - p[1] / s.h) * .28 + R() * .15]);
   }
   function wordPoints(text) {
     const s = slot('#num'), g0 = document.createElement('canvas').getContext('2d'), f = z => `700 ${z}px "Helvetica Neue",Helvetica,"Inter Tight",Arial,sans-serif`;
@@ -232,7 +228,7 @@ async function start() {
       .map(p => { const e = 1 - Math.hypot(p[0], p[1] - z * .05) / z; return [p[0] + s.x, p[1] + s.y, p[2] * (.45 + .62 * e), p[3], Math.hypot(p[0], p[1]) / z * .7]; });
   }
 
-  let at = 1, time = 0;
+  let at = 1, time = 0, sky = 1e4;   // sky: where new snow starts, kept below dark text on screen 6
   function enter(n) {
     at = n; show(-1); pk.ts = 0; pp.on = false; dots.renderOrder = n === 4 ? -1 : 10;
     all.forEach(b => hang(b));
@@ -244,7 +240,11 @@ async function start() {
     if (n === 2) { hang(red, .84, Math.max(80, H * .13), W * .12); form(facePoints(), 0); }
     if (n === 4) { const s = slot('#post'); Object.assign(pp, { on: true, t: 0, size: Math.min(s.w - 36, s.h), x: s.x, y: s.y }); if (pp.size < W - 60) pp.x = 0; form([], 45, 5); }
     if (n === 5) { const s = slot('#pump'); pk.ts = Math.min(W * .36, H * .2); pk.py = s.y - s.h / 2 + pk.ts * .74; pk.spin = 7; form([], 0); used = 0; }
-    if (n === 6) form([], 50, 4);
+    sky = H / 2 + 12;
+    if (n === 6) {
+      sky = H / 2 - ($('#s6 .big').offsetTop + $('#s6 .big').offsetHeight + 14); form([], 40, 4);
+      for (let i = 0; i < N; i++) if (fall[i]) ty[i] = -H / 2 + 100 + R() * (sky + H / 2 - 100);
+    }
     if (n === 7) { hang(yellow, .87, H * .1, W * .1); hang(chrome, .1, H * .07, W * .065); form(heartPoints(), 50, 5); }
   }
   let spare = 0;
@@ -270,11 +270,11 @@ async function start() {
 
   function step(dt) {
     time += dt;
-    const beat = at === 7 ? 1 + .05 * Math.max(0, Math.sin(time * 5.2)) ** 6 : 1, RR = 62, floor = H / 2 - ($("#s" + at + " .next").offsetTop || H - 82) + 4;
+    const beat = at === 7 ? 1 + .05 * Math.max(0, Math.sin(time * 5.2)) ** 6 : 1, RR = 62, floor = H / 2 - ($("#s" + at + " .next").offsetTop || H - 100) + 4;
     for (let i = 0; i < N; i++) {
       const j = i * 3;
       if (wait[i] > 0) { wait[i] -= dt; if (!calm) { px[j] += vx[i] * dt; px[j + 1] += vy[i] * dt; continue; } }
-      if (fall[i]) { ty[i] -= fall[i] * dt * (calm ? 0 : 1); if (ty[i] < floor) { ty[i] = H / 2 + 12; px[j + 1] = ty[i]; vy[i] = 0; } }
+      if (fall[i]) { ty[i] -= fall[i] * dt * (calm ? 0 : 1); if (ty[i] < floor) { ty[i] = sky; sz[i] = 0; px[j + 1] = ty[i]; vy[i] = 0; } }
       const gx = tx[i] + (fall[i] ? Math.sin(time * .9 + i) * 12 : 0), k = kk[i], c = 1.5 * Math.sqrt(k);
       const dx = px[j] - fin.x, dy = px[j + 1] - fin.y, dd = dx * dx + dy * dy;
       if (dd < RR * RR && at !== 5) { const m = Math.sqrt(dd) + .01, p = (1 - m / RR) * 5200 * dt; vx[i] += dx / m * p; vy[i] += dy / m * p; }
