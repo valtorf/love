@@ -180,7 +180,11 @@ async function start() {
       const hot = r > 90 && r > g * 2.9 && r > b * 2.4;
       return d < .06 ? null : [Math.sqrt(d) * 1.32 * a, hot ? RED : INK];
     });
-    return list.map(p => [p[0] + s.x, p[1] + s.y, p[2], p[3], (1 - p[1] / s.h) * .28 + R() * .15]);
+    // the portrait runs to the bottom edge and leaves a clean margin around the button
+    const q = stage.getBoundingClientRect(), b = $('#s2 .next').getBoundingClientRect(), m = 9, rr = 22 + m;
+    const bx = b.left + b.width / 2 - q.left - W / 2, by = H / 2 - (b.top + b.height / 2 - q.top), bw = b.width / 2 + m - rr, bh = b.height / 2 + m - rr;
+    const free = p => Math.hypot(Math.max(0, Math.abs(p[0] + s.x - bx) - bw), Math.max(0, Math.abs(p[1] + s.y - by) - bh)) > rr;
+    return list.filter(p => !b.width || free(p)).map(p => [p[0] + s.x, p[1] + s.y, p[2], p[3], (1 - p[1] / s.h) * .28 + R() * .15]);
   }
   function wordPoints(text) {
     const s = slot('#num'), g0 = document.createElement('canvas').getContext('2d'), f = z => `700 ${z}px "Helvetica Neue",Helvetica,"Inter Tight",Arial,sans-serif`;
@@ -232,7 +236,7 @@ async function start() {
 
   function step(dt) {
     time += dt;
-    const beat = at === 7 ? 1 + .05 * Math.max(0, Math.sin(time * 5.2)) ** 6 : 1, RR = 62, floor = -H / 2 + ($("#s" + at + " .next").offsetHeight || 86) + 4;
+    const beat = at === 7 ? 1 + .05 * Math.max(0, Math.sin(time * 5.2)) ** 6 : 1, RR = 62, floor = H / 2 - ($("#s" + at + " .next").offsetTop || H - 82) + 4;
     for (let i = 0; i < N; i++) {
       const j = i * 3;
       if (wait[i] > 0) { wait[i] -= dt; if (!calm) { px[j] += vx[i] * dt; px[j + 1] += vy[i] * dt; continue; } }
