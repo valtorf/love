@@ -7,7 +7,8 @@
 <meta property="og:title" content="С Рождеством, любимая!">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><circle cx='4.5' cy='4.5' r='4.5' fill='%23e0201b'/></svg>">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link href="https://fonts.googleapis.com/css2?family=Lobster&family=Poiret+One&family=Playfair+Display:ital,wght@1,900&family=Yeseva+One&text=%D0%A1%D0%95%D0%9A%D0%9C%D0%9E%D0%94%D0%90&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=7">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head><body>
 <main id="stage">
@@ -23,17 +24,19 @@
 </section>
 
 <section id="s3" data-bg="#0b0b0b" tabindex="-1">
-  <h2 class="type logo" aria-label="Секс и мода"><span><i>СЕКС<em>и</em></i></span><span><i>МОДА</i></span></h2>
+  <h2 class="type name"><span><i>Александр Васильев</i></span></h2>
+  <div class="slot" id="obj" aria-hidden="true"></div>
   <div class="slot" id="num" aria-hidden="true"></div>
   <p class="cap" id="cap" aria-live="polite"></p>
   <div class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-  <button class="next white"><b>Когда?</b></button>
+  <button class="next white"><b>И при чём тут он?</b></button>
 </section>
 
 <section id="s4" data-bg="#e0201b" tabindex="-1">
-  <h2 class="type date"><span><i>20 января</i></span></h2>
+  <h2 class="type logo" aria-label="Секс и мода"><span><i data-w="СЕКС"><em>и</em></i></span><span><i data-w="МОДА"></i></span></h2>
   <div class="slot" id="post"><img class="fb" src="poster.jpg" alt="Постер: Александр Васильев, «Секс и мода», Прага, 20 января, 19:00"></div>
-  <p class="two"><span>Среда<br>19:00</span><span>Image Theatre<br>Národní 25, Прага</span></p>
+  <p class="date">20 января, 19:00</p>
+  <p class="where">Среда. Image Theatre, Národní 25, Прага</p>
   <button class="next black"><b>И ещё кое-что</b></button>
 </section>
 
@@ -60,5 +63,5 @@
 
 <canvas id="gl" aria-hidden="true"></canvas>
 </main>
-<script type="module" src="main.js?v=4"></script>
+<script type="module" src="main.js?v=8"></script>
 </body></html>

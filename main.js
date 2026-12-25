@@ -1,14 +1,14 @@
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
 const stage = $('#stage'), R = Math.random, TAU = Math.PI * 2;
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const LAST = 7, HOLD = 3000;
+const LAST = 7, HOLD = 3600;
 let cur = 1, busy = false, scene3d = null, factTimer = 0, fact = 0;
 
 const facts = [
   ['100+', 'спектаклей, опер и балетов одел с головы до ног'],
   ['25', 'стран, где ставили его работы'],
   ['12', 'лет вёл «Модный приговор»'],
-  ['10 000+', 'старинных нарядов и вещиц в личной коллекции'],
+  ['10 000+', 'старинных нарядов и вещиц в\u00a0личной коллекции'],
 ];
 function showFact(i) {
   clearTimeout(factTimer);
@@ -20,8 +20,26 @@ function showFact(i) {
     b.className = k < fact ? 'done' : k === fact ? 'now' : '';
     b.style.setProperty('--t', HOLD + 'ms');
   });
-  scene3d?.number(facts[fact][0]);
+  scene3d?.number(facts[fact][0], fact);
   factTimer = setTimeout(() => showFact(fact + 1), HOLD);
+}
+
+// letters of the show title try on a few typefaces before they settle
+let looks = [];
+$$('[data-w]').forEach(e => e.insertAdjacentHTML('afterbegin', [...e.dataset.w].map(l => `<u>${l}</u>`).join('')));
+function dress() {
+  looks.forEach(clearTimeout); looks = [];
+  const all = $$('[data-w] u'); all.forEach(u => { u.className = ''; u.style.cssText = ''; });
+  if (calm) return;
+  const em = parseFloat(getComputedStyle(all[0]).fontSize), width = all.map(u => u.offsetWidth / em);
+  const tries = ['Lobster', '"Playfair Display"', '"Poiret One"', '"Yeseva One"', ''];
+  all.forEach((u, i) => {
+    u.className = 'wait'; u.style.width = width[i] + 'em';
+    tries.forEach((f, k) => looks.push(setTimeout(() => {
+      const z = f ? .8 : 1; u.className = f ? '' : 'hit';
+      u.style.cssText = `font-family:${f || 'inherit'};font-size:${z}em;width:${width[i] / z}em;line-height:${.86 / z};color:${f ? ['#ffc800', '#0b0b0b', '#fff', '#ffc800'][(k + i) % 4] : 'inherit'}`;
+    }, 550 + i * 90 + k * 170)));
+  });
 }
 
 function go(n, x, y) {
@@ -36,6 +54,7 @@ function go(n, x, y) {
   $('meta[name=theme-color]').content = b.dataset.bg;
   b.focus({ preventScroll: true });
   scene3d?.enter(n);
+  if (n === 4) dress(); else { looks.forEach(clearTimeout); }
   if (n === 3) showFact(0); else clearTimeout(factTimer);
   setTimeout(() => { a.classList.remove('out'); b.classList.remove('in'); busy = false; }, 900);
 }
@@ -56,6 +75,7 @@ const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = 
 async function start() {
   const T = await import('three');
   const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
+  const { makeProps } = await import('./props.js?v=8');
   const [faceImg, posterImg] = await Promise.all([load('vassiliev.png'), load('poster.jpg')]);
 
   const gl = new T.WebGLRenderer({ canvas: $('#gl'), alpha: true, antialias: true });
@@ -133,6 +153,20 @@ async function start() {
   pumpkin.add(new T.Mesh(sg, stemMat), lid); world.add(pumpkin);
   const pk = { s: 0, ts: 0, v: 0, spin: 3 };
 
+  /* one object per fact */
+  const props = makeProps(T, gloss, new T.MeshStandardMaterial({ color: 0xf2f2f5, metalness: 1, roughness: .16 })).map(p => {
+    const g = new T.Group(); p.o.position.y = -p.cy; g.add(p.o); g.visible = false; world.add(g);
+    return Object.assign(p, { g, s: 0, ts: 0, v: 0, spin: 0, a: 0, x: 0, y: 0 });
+  });
+  function show(i) {
+    const s = slot('#obj');
+    props.forEach((p, k) => {
+      const on = k === i && at === 3, size = Math.min(s.h * .93 / p.h, (W - 56) / p.w);
+      if (on && !p.ts) { p.a = (p.yaw || 0) - (p.sway ? 1.6 : 2.6); p.spin = p.sway ? 0 : 7; p.t = 0; }
+      p.ts = on ? size : 0; p.x = s.x; p.y = s.y;
+    });
+  }
+
   /* poster is a sheet of paper that drops in and settles */
   const pt = new T.Texture(posterImg); pt.colorSpace = T.SRGBColorSpace; pt.needsUpdate = true; pt.anisotropy = 8;
   const sheet = new T.PlaneGeometry(1, 1, 36, 36), sh0 = sheet.attributes.position.array.slice();
@@ -200,7 +234,7 @@ async function start() {
 
   let at = 1, time = 0;
   function enter(n) {
-    at = n; pk.ts = 0; pp.on = false; dots.renderOrder = n === 4 ? -1 : 10;
+    at = n; show(-1); pk.ts = 0; pp.on = false; dots.renderOrder = n === 4 ? -1 : 10;
     all.forEach(b => hang(b));
     if (n === 1) {
       const text = $('#s1 .type'), q = stage.getBoundingClientRect(), free = $('#s1').classList.contains('on') ? text.getBoundingClientRect().top - q.top : H * .58;
@@ -227,7 +261,7 @@ async function start() {
   const fin = { x: 9e9, y: 9e9, on: false, lx: 0 };
   const move = e => {
     const q = stage.getBoundingClientRect(), x = e.clientX - q.left - W / 2, y = H / 2 - (e.clientY - q.top);
-    if (fin.on) { const dx = x - fin.lx; pk.spin += dx * .035; all.forEach(b => { b.w += dx * .006; b.spin += dx * .03; }); }
+    if (fin.on) { const dx = x - fin.lx; pk.spin += dx * .035; props.forEach(p => { p.spin += dx * .05; }); all.forEach(b => { b.w += dx * .006; b.spin += dx * .03; }); }
     fin.lx = x; fin.x = x; fin.y = y;
   };
   stage.addEventListener('pointerdown', e => { fin.on = false; move(e); fin.on = true; });
@@ -269,6 +303,14 @@ async function start() {
       pk.spin += (.35 - pk.spin) * dt * 1.4; pumpkin.rotation.set(.3, pumpkin.rotation.y + pk.spin * dt, 0, 'XYZ');
       pumpkin.position.set(W * .2, pk.py, 60); const q = pk.v / (pk.ts || 200) * .03; pumpkin.scale.set(pk.s * (1 - q), pk.s * (1 + q), pk.s * (1 - q));
     }
+    for (const p of props) {
+      p.v += ((p.ts - p.s) * (p.ts ? 70 : 140) - p.v * (p.ts ? 9 : 22)) * dt; p.s = Math.max(0, p.s + p.v * dt);
+      p.g.visible = p.s > 1; if (!p.g.visible) { if (!p.ts) p.v = 0; continue; }
+      p.t = (p.t || 0) + dt; p.tick?.(p.t);
+      p.spin += p.sway ? ((p.yaw + Math.sin(time * .8) * .45 - p.a) * 14 - p.spin * 5) * dt : (.45 - p.spin) * dt * 2.2; p.a += p.spin * dt;
+      p.g.rotation.set(p.tilt + Math.sin(time * 1.1) * .03, p.a, Math.sin(time * .9) * .04, 'XYZ');
+      p.g.position.set(p.x, p.y + Math.sin(time * 1.6) * 3, 0); p.g.scale.setScalar(p.s);
+    }
     paper.visible = pp.on;
     if (pp.on) {
       pp.t += dt; const k = calm ? 1 : 1 - Math.exp(-pp.t * 2.6), w = 1 - k, a = sheet.attributes.position;
@@ -282,9 +324,9 @@ async function start() {
     W = stage.clientWidth; H = stage.clientHeight; gl.setSize(W, H, false);
     cam.aspect = W / H; cam.position.z = H / 2 / Math.tan(cam.fov * Math.PI / 360); cam.updateProjectionMatrix();
     
-    enter(at); if (at === 3) number(facts[fact][0]);
+    enter(at); if (at === 3) number(facts[fact][0], fact);
   }
-  const number = t => form(wordPoints(t), 0);
+  const number = (t, i) => { show(i); form(wordPoints(t), 0); };
   const api = { enter, splash, number };
   let last = performance.now();
   const ro = new ResizeObserver(size);
