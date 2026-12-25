@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>С Рождеством, любимая!</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#e0201b">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:title" content="С Рождеством, любимая!">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><circle cx='4.5' cy='4.5' r='4.5' fill='%23e0201b'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<main id="stage">
+
+<section id="s1" class="on" data-bg="#e0201b" tabindex="-1">
+  <h1 class="type" aria-label="С Рождеством, любимая!"><span><i>С Рожде-</i></span><span><i>ством,</i></span><span><i>любимая!</i></span></h1>
+  <button class="next white"><b>Врываемся в&nbsp;новый&nbsp;год!</b></button>
+</section>
+
+<section id="s2" data-bg="#ffffff" tabindex="-1">
+  <div class="slot" id="face"><img class="fb" src="vassiliev.png" alt="Портрет мужчины в полосатых очках, собранный из точек"></div>
+  <button class="next red huge"><b>Кто это?</b></button>
+</section>
+
+<section id="s3" data-bg="#0b0b0b" tabindex="-1">
+  <h2 class="type logo" aria-label="Секс и мода"><span><i>СЕКС<em>и</em></i></span><span><i>МОДА</i></span></h2>
+  <div class="slot" id="num" aria-hidden="true"></div>
+  <p class="cap" id="cap" aria-live="polite"></p>
+  <div class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <button class="next white"><b>Когда?</b></button>
+</section>
+
+<section id="s4" data-bg="#e0201b" tabindex="-1">
+  <h2 class="type date"><span><i>20 января</i></span></h2>
+  <div class="slot" id="post"><img class="fb" src="poster.jpg" alt="Постер: Александр Васильев, «Секс и мода», Прага, 20 января, 19:00"></div>
+  <p class="two"><span>Среда<br>19:00</span><span>Image Theatre<br>Národní 25, Прага</span></p>
+  <button class="next black"><b>И ещё кое-что</b></button>
+</section>
+
+<section id="s5" data-bg="#ffc800" tabindex="-1">
+  <div class="photo"><img src="kusama.jpg" alt="Яёи Кусама рядом со своей тыквой в точку"></div>
+  <div class="slot" id="pump"></div>
+  <h2 class="type kus"><span><i>Кусама</i></span></h2>
+  <p class="big">70 лет точек, зеркал и&nbsp;тыкв.<br>Теперь в&nbsp;Амстердаме.</p>
+  <button class="next black"><b>Так, а где подарок?</b></button>
+</section>
+
+<section id="s6" data-bg="#c3d4ee" tabindex="-1">
+  <h2 class="type friend" aria-label="Даша, ты теперь друг музея Stedelijk"><span><i>Даша,</i></span><span><i>ты теперь друг</i></span><span><i>музея Stedelijk</i></span></h2>
+  <p class="big">Ходи на Кусаму в&nbsp;любой день и&nbsp;в&nbsp;любое время. И одного друга бери с&nbsp;собой.</p>
+  <p class="two low"><span>До 31 января 2027<br>10:00–18:00</span><span>Museumplein 10<br>Амстердам</span></p>
+  <button class="next white"><b>И самое главное</b></button>
+</section>
+
+<section id="s7" data-bg="#e0201b" tabindex="-1">
+  <div class="slot" id="heart"></div>
+  <h2 class="type love"><span><i>Люблю</i></span><span><i>тебя!</i></span></h2>
+  <button class="next plain"><b>С Рождеством! Открыть ещё раз</b></button>
+</section>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+</main>
+<script type="module" src="main.js?v=2"></script>
+</body></html>
